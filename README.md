@@ -29,6 +29,14 @@ To update an existing installation, replace the plugin files in the same directo
 
 Automatic matching uses a unique public IP. It compares the VitoDeploy server address with a Ping, Service, or SMTP monitor’s IP target, or with the source IP of a server-agent heartbeat monitor. Specify an explicit monitor ID for a hostname, web monitor, private IP, shared IP, or ambiguous match. Find the monitor ID in the v3 uptime monitor list. [HetrixTools API Explorer](https://hetrixtools.com/dashboard/api-explorer/), [v3 API reference](https://docs.hetrixtools.com/api/v3/)
 
+## Server sizing reports
+
+Open a linked server's monitoring page and select **7 days** or **30 days** under **Server sizing**. The seven-day report uses one-minute readings and shows the highest observed minute. The 30-day report uses hourly averages, so its highest hourly average can hide short spikes. Both show the median, 95th percentile and coverage for CPU, RAM, swap, I/O wait and steal. Missing readings aren't treated as zero. RAM and swap estimates use the latest reported capacities.
+
+The report is generated on demand using the existing metrics permission, cached per server and period, and covers up to the most recent completed UTC hour. You don't need to wait for VitoDeploy to collect a new week of samples if HetrixTools already has the history.
+
+The storage table is the latest snapshot, not historical per-mount usage. It lists mounts individually and does not combine them. To label known remote mounts, edit **Remote mounts** under the appropriate server in HetrixTools settings using one exact mount path per line. Untagged non-root mounts are unclassified; verify what's local and leave room for staging and growth before migrating.
+
 ## Configure from a file
 
 For automated provisioning, create `storage/app/hetrixtools.json` in VitoDeploy’s persistent storage. Give the account running VitoDeploy read access and restrict access to the file. Use numeric VitoDeploy project IDs as keys under `projects`, and map server IDs to 32-character monitor IDs under `monitors`. The example links server 42 explicitly and enables automatic matching for other servers in project 1.
@@ -41,6 +49,9 @@ For automated provisioning, create `storage/app/hetrixtools.json` in VitoDeploy�
       "auto_match": true,
       "monitors": {
         "42": "1234567890abcdef1234567890abcdef"
+      },
+      "remote_mounts": {
+        "42": ["/mnt/hdd"]
       }
     }
   }
@@ -61,5 +72,7 @@ php artisan hetrixtools:sync --project=1
 On Docker Compose, run `docker compose exec vito php artisan hetrixtools:sync`, substituting your Compose service name if needed. VitoDeploy’s scheduler subsequently runs the sync every five minutes.
 
 Open the dashboard from the server’s Features screen or go directly to `/servers/{server-id}/hetrixtools` on your VitoDeploy instance. VitoDeploy users who can view a linked server can see its monitoring data. The dashboard shows when the data was synced, flags stale readings, and retains the last successful data during a temporary API failure. Snapshots expire after seven days. HetrixTools supplies up to 60 one-minute samples per monitor and reports network throughput in bytes per second.
+
+Run the sizing calculation regression tests with `php tests/sizing.php` from the plugin checkout.
 
 Disable or uninstall the plugin under **Admin → Plugins** to stop syncing. Remove the project from `storage/app/hetrixtools.json` to disconnect it and revoke its API key in HetrixTools if the key is no longer in use.

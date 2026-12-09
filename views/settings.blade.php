@@ -168,6 +168,18 @@
                                         autocomplete="off" spellcheck="false" aria-describedby="monitor-hint @if ($server->ip) ip-{{ $server->id }} @endif @error($field) monitor-error-{{ $server->id }} @enderror"
                                         @error($field) aria-invalid="true" @enderror>
                                     @error($field) <p class="inline-error" id="monitor-error-{{ $server->id }}">{{ $message }}</p> @enderror
+                                    @php
+                                        $mountField = 'remote_mounts.'.$server->id;
+                                        $mountValue = old($mountField, implode("\n", $remoteMounts[$server->id] ?? []));
+                                    @endphp
+                                    <details @if ($errors->has($mountField) || $mountValue) open @endif>
+                                        <summary>Remote mounts (optional)</summary>
+                                        <label for="remote-mounts-{{ $server->id }}">One exact mount path per line</label>
+                                        <textarea id="remote-mounts-{{ $server->id }}" name="remote_mounts[{{ $server->id }}]"
+                                            rows="2" maxlength="4096" placeholder="/mnt/hdd" spellcheck="false">{{ is_string($mountValue) ? $mountValue : '' }}</textarea>
+                                        <p class="subtext">Labels these mounts as remote in sizing reports. This does not change the server.</p>
+                                        @error($mountField) <p class="inline-error">{{ $message }}</p> @enderror
+                                    </details>
                                 </div>
                             @endforeach
                         </div>

@@ -77,6 +77,11 @@
         tr > :first-child { text-align: left; padding-left: 0; }
         tr > :last-child { padding-right: 0; }
         tbody tr:last-child > * { border-bottom: none; }
+        .sizing-options { display: flex; gap: 0.5rem; }
+        .sizing-options a { display: inline-block; border: 1px solid var(--line); padding: 0.3rem 0.75rem; border-radius: 0.5rem; }
+        .sizing-options a[aria-current] { background: var(--track); font-weight: 700; }
+        .sizing-mounts { margin-top: 1rem; }
+        .table-scroll + .reading-meta { margin-top: 0.4rem; }
     </style>
 </head>
 <body>
@@ -180,6 +185,8 @@
                 <div><dt>Last sync</dt><dd>{{ $timeLabel($snapshot['synced_at'] ?? null) }}</dd></div>
             </dl>
         </section>
+
+        @include('vito-hetrixtools::sizing')
 
         <section class="panel" aria-labelledby="usage-heading">
             <div class="section-heading">

@@ -67,13 +67,13 @@ final class HetrixClient
      *
      * @return array<string, mixed>
      */
-    public function metrics(string $monitorId): array
+    public function metrics(string $monitorId, array $query = []): array
     {
         if (! self::isValidMonitorId($monitorId)) {
             throw new HetrixException('The HetrixTools monitor ID is invalid.');
         }
 
-        $payload = $this->get("/uptime-monitors/{$monitorId}/server-agent/metrics");
+        $payload = $this->get("/uptime-monitors/{$monitorId}/server-agent/metrics", $query);
         $stats = $payload['stats'] ?? null;
 
         if (! is_array($stats) || ! array_is_list($stats) || ! is_array($payload['meta'] ?? null)) {
@@ -84,7 +84,7 @@ final class HetrixClient
     }
 
     /**
-     * @param  array<string, int>  $query
+     * @param  array<string, int|string>  $query
      * @return array<string, mixed>
      */
     private function get(string $path, array $query = []): array

@@ -43,6 +43,7 @@ final class AdminSettingsController
             'hasToken' => isset($configuration['token']),
             'autoMatch' => $configuration['auto_match'] ?? true,
             'monitors' => $configuration['monitors'] ?? [],
+            'remoteMounts' => $configuration['remote_mounts'] ?? [],
             'settingsError' => $settingsError,
             'pluginsUrl' => route('plugins'),
         ])->header('Cache-Control', 'private, no-store');
@@ -52,7 +53,7 @@ final class AdminSettingsController
     {
         abort_if((bool) config('app.demo'), 403);
 
-        $form = $request->only(['project_id', 'auto_match', 'monitors']);
+        $form = $request->only(['project_id', 'auto_match', 'monitors', 'remote_mounts']);
         $validator = Validator::make([...$form, 'token' => $request->input('token')], [
             'project_id' => ['required', 'integer', 'exists:projects,id'],
             'token' => ['bail', 'nullable', 'string', static function (string $attribute, #[SensitiveParameter] string $value, Closure $fail): void {
@@ -63,6 +64,13 @@ final class AdminSettingsController
             'auto_match' => ['sometimes', 'boolean'],
             'monitors' => ['sometimes', 'array'],
             'monitors.*' => ['nullable', 'string', 'regex:/\A[A-Za-z0-9]{32}\z/'],
+            'remote_mounts' => ['sometimes', 'array'],
+            'remote_mounts.*' => ['bail', 'nullable', 'string', 'max:4096', static function (string $attribute, string $value, Closure $fail): void {
+                $paths = SizingReport::mountPaths($value);
+                if (count($paths) > 40 || array_filter($paths, fn (string $path): bool => ! Settings::validMountPath($path))) {
+                    $fail('Enter up to 40 absolute remote mount paths, one per line.');
+                }
+            }],
         ], ['monitors.*.regex' => 'Enter a 32-character HetrixTools monitor ID.']);
 
         $projectId = $request->integer('project_id');
@@ -73,13 +81,14 @@ final class AdminSettingsController
 
         $data = $validator->validated();
         $monitorUpdates = $data['monitors'] ?? [];
+        $remoteUpdates = array_map(fn (?string $value): array => SizingReport::mountPaths($value ?? ''), $data['remote_mounts'] ?? []);
         $project = Project::findOrFail($projectId);
-        if (! $this->monitorUpdatesBelongToProject($project, $monitorUpdates)) {
+        if (! $this->monitorUpdatesBelongToProject($project, $monitorUpdates + $remoteUpdates)) {
             return $redirect->withErrors(['monitors' => 'Choose servers in the selected project.'])->withInput($form);
         }
 
         try {
-            $settings->saveProject($projectId, $data['token'] ?? null, (bool) ($data['auto_match'] ?? false), $monitorUpdates);
+            $settings->saveProject($projectId, $data['token'] ?? null, (bool) ($data['auto_match'] ?? false), $monitorUpdates, $remoteUpdates);
         } catch (InvalidArgumentException $exception) {
             return $redirect->withErrors(['token' => $exception->getMessage()])->withInput($form);
         } catch (Throwable) {

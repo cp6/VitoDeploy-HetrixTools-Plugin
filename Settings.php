@@ -16,7 +16,7 @@ use SensitiveParameter;
 final class Settings
 {
     /**
-     * @return array<int, array{token: string, auto_match: bool, monitors: array<int, string>}>
+     * @return array<int, array{token: string, auto_match: bool, monitors: array<int, string>, remote_mounts: array<int, list<string>>}>
      */
     public function projects(): array
     {
@@ -63,7 +63,24 @@ final class Settings
                 $monitors[(int) $serverId] = $monitorId;
             }
 
-            $projects[(int) $projectId] = ['token' => $token, 'auto_match' => $autoMatch, 'monitors' => $monitors];
+            $remoteMounts = [];
+            $mountSettings = $project->remote_mounts ?? (object) [];
+            if (! is_object($mountSettings)) {
+                throw new RuntimeException("Invalid remote mount settings for VitoDeploy project $projectId.");
+            }
+            foreach ($mountSettings as $serverId => $paths) {
+                if (! $this->validId($serverId) || ! is_array($paths) || ! array_is_list($paths)
+                    || count($paths) > 40) {
+                    throw new RuntimeException("Invalid remote mount settings for VitoDeploy project $projectId.");
+                }
+                foreach ($paths as $path) {
+                    if (! is_string($path) || ! self::validMountPath($path)) {
+                        throw new RuntimeException("Invalid remote mount path for VitoDeploy project $projectId.");
+                    }
+                }
+                $remoteMounts[(int) $serverId] = array_values(array_unique($paths));
+            }
+            $projects[(int) $projectId] = ['token' => $token, 'auto_match' => $autoMatch, 'monitors' => $monitors, 'remote_mounts' => $remoteMounts];
         }
 
         return $projects;
@@ -71,14 +88,16 @@ final class Settings
 
     /**
      * @param  array<int, ?string>  $monitorUpdates
+     * @param  array<int, list<string>>  $remoteUpdates
      */
     public function saveProject(
         int $projectId,
         #[SensitiveParameter] ?string $token,
         bool $autoMatch,
         array $monitorUpdates,
+        array $remoteUpdates = [],
     ): void {
-        Cache::lock('vito-hetrixtools:settings', 30)->block(5, function () use ($projectId, $token, $autoMatch, $monitorUpdates): void {
+        Cache::lock('vito-hetrixtools:settings', 30)->block(5, function () use ($projectId, $token, $autoMatch, $monitorUpdates, $remoteUpdates): void {
             $projects = $this->projects();
             $current = $projects[$projectId] ?? [];
             $token ??= $current['token'] ?? null;
@@ -87,11 +106,13 @@ final class Settings
             }
 
             $monitors = array_filter(array_replace($current['monitors'] ?? [], $monitorUpdates), static fn (?string $id): bool => $id !== null);
-            $projects[$projectId] = ['token' => $token, 'auto_match' => $autoMatch, 'monitors' => $monitors];
+            $remoteMounts = array_filter(array_replace($current['remote_mounts'] ?? [], $remoteUpdates));
+            $projects[$projectId] = ['token' => $token, 'auto_match' => $autoMatch, 'monitors' => $monitors, 'remote_mounts' => $remoteMounts];
             $encrypted = array_map(static fn (#[SensitiveParameter] array $project): array => [
                 'encrypted_token' => Crypt::encryptString($project['token']),
                 'auto_match' => $project['auto_match'],
                 'monitors' => (object) $project['monitors'],
+                'remote_mounts' => (object) $project['remote_mounts'],
             ], $projects);
 
             $path = storage_path('app/hetrixtools.json');
@@ -116,6 +137,12 @@ final class Settings
         }
 
         throw new RuntimeException('VitoDeploy could not decrypt the HetrixTools API key.');
+    }
+
+    public static function validMountPath(string $path): bool
+    {
+        return strlen($path) <= 256 && preg_match('/[\x00-\x1F\x7F]/', $path) === 0
+            && (str_starts_with($path, '/') || preg_match('~\A[A-Za-z]:|^\x5c{2}~', $path) === 1);
     }
 
     private function validId(string $id): bool
