@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Vito\Plugins\VitoHetrix\HetrixTools;
+namespace App\Vito\Plugins\Cp6\VitoDeployHetrixToolsPlugin;
 
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Support\Facades\Cache;

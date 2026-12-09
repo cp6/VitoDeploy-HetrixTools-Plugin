@@ -10,7 +10,12 @@ This VitoDeploy plugin links existing servers to HetrixTools uptime monitors and
 
 ## Install
 
-1. Copy this checkout’s PHP files and its `assets` and `views` directories into `app/Vito/Plugins/VitoHetrix/HetrixTools` under the VitoDeploy application. The directory must contain `Plugin.php` directly. For the official Docker image, the full path is `/var/www/html/app/Vito/Plugins/VitoHetrix/HetrixTools` inside the mounted plugins volume.
+1. Open **Admin → Plugins → Install from GitHub** and enter https://github.com/cp6/VitoDeploy-HetrixTools-Plugin.
+2. Install the latest release, then enable **HetrixTools Monitoring** under **Installed**.
+
+### Manual installation
+
+1. Copy this checkout’s PHP files and its `assets` and `views` directories into `app/Vito/Plugins/Cp6/VitoDeployHetrixToolsPlugin` under the VitoDeploy application. The directory must contain `Plugin.php` directly. For the official Docker image, the full path is `/var/www/html/app/Vito/Plugins/Cp6/VitoDeployHetrixToolsPlugin` inside the mounted plugins volume.
 2. In VitoDeploy, open **Admin → Plugins → Discover** and install **HetrixTools Monitoring**. Under **Installed**, enable the plugin. [VitoDeploy plugin guide](https://vitodeploy.com/docs/plugins)
 
 To update an existing installation, replace the plugin files in the same directory.

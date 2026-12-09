@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Vito\Plugins\VitoHetrix\HetrixTools;
+namespace App\Vito\Plugins\Cp6\VitoDeployHetrixToolsPlugin;
 
 use App\Models\Server;
 use Illuminate\Support\Facades\Cache;
