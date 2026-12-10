@@ -2,6 +2,28 @@
 
 This VitoDeploy plugin links existing servers to HetrixTools uptime monitors and refreshes their status and resource metrics every five minutes. Open a server’s **Features → HetrixTools Monitoring → View monitoring** action to see availability, uptime percentage, CPU, RAM, disk usage, network receive and transmit rates, swap, I/O wait, load averages, and the latest hour of available samples.
 
+## Screenshots
+
+Captured in VitoDeploy. Server identifiers, timestamps, and a private mount path are redacted.
+
+### Monitoring overview
+
+Availability, uptime and recent CPU, memory, disk, and network activity.
+
+![HetrixTools monitoring dashboard showing availability and resource charts](docs/screenshots/monitoring.jpg)
+
+### Server sizing
+
+Seven-day usage percentiles, data coverage, and a storage breakdown that keeps remote mounts separate from the root filesystem.
+
+![Seven-day server sizing report showing CPU, memory and swap metrics, data coverage, and storage by mount](docs/screenshots/server-sizing.jpg)
+
+### Disk metrics
+
+Per-mount usage, capacity, and read/write throughput.
+
+![Disk table showing used and available space and read/write throughput for each mount](docs/screenshots/disk-metrics.jpg)
+
 ## Requirements
 
 - VitoDeploy 4.3.0 with its normal scheduler, queue worker, and persistent Laravel cache.
