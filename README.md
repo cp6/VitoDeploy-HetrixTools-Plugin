@@ -1,4 +1,4 @@
-# HetrixTools Monitoring for VitoDeploy
+# HetrixTools Monitoring for Vito Deploy
 
 This VitoDeploy plugin links existing servers to HetrixTools uptime monitors and refreshes their status and resource metrics every five minutes. Open a server’s **Features → HetrixTools Monitoring → View monitoring** action to see availability, uptime percentage, CPU, RAM, disk usage, network receive and transmit rates, swap, I/O wait, load averages, and the latest hour of available samples.
 
